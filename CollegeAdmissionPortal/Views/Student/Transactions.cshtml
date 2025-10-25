@@ -1,0 +1,453 @@
+﻿@model IEnumerable<CollegeAdmissionPortal.Models.FeeTransaction>
+@{
+    ViewData["Title"] = "My Fee Transactions";
+    decimal totalPaid = Model?.Where(t => t.Status == "Paid").Sum(t => t.Amount) ?? 0;
+}
+
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2 class="text-primary fw-bold">
+                <i class="fas fa-receipt me-2"></i>My Fee Transactions
+            </h2>
+            <p class="text-muted">View and manage all your payment records</p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <button type="button" class="btn btn-primary me-2" id="downloadReceipt">
+                <i class="fas fa-download me-1"></i> Download Statement
+            </button>
+            <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#paymentModal">
+                <i class="fas fa-plus-circle me-1"></i> Make Payment
+            </button>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Total Amount Paid
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">₹@totalPaid.ToString("N2")</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-rupee-sign fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Transactions
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@(Model?.Count() ?? 0)</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-exchange-alt fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Payment Status
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                @if (Model != null && Model.Any(t => t.Status != "Paid"))
+                                {
+                                    <span class="text-warning">Partially Paid</span>
+                                }
+                                else if (Model != null && Model.Any())
+                                {
+                                    <span class="text-success">Fully Paid</span>
+                                }
+                                else
+                                {
+                                    <span class="text-danger">No Payments</span>
+                                }
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-clipboard-check fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transactions Card -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+            <h6 class="m-0 font-weight-bold text-primary">
+                <i class="fas fa-history me-1"></i> Transaction History
+            </h6>
+            <div class="input-group" style="max-width: 250px;">
+                <input type="text" class="form-control form-control-sm" id="searchTransactions" placeholder="Search transactions...">
+                <button class="btn btn-outline-secondary btn-sm" type="button">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+        </div>
+        <div class="card-body">
+            @if (Model != null && Model.Any())
+            {
+
+                <div id="transactionsSection">
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="transactionsTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th><i class="fas fa-hashtag me-1"></i> Transaction ID</th>
+                                    <th><i class="fas fa-rupee-sign me-1"></i> Amount</th>
+                                    <th><i class="fas fa-calendar-alt me-1"></i> Payment Date</th>
+                                    <th><i class="fas fa-info-circle me-1"></i> Status</th>
+                                    <th class="text-center"><i class="fas fa-file-alt me-1"></i> Receipt</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var transaction in Model.OrderByDescending(t => t.PaymentDate))
+                                {
+                                    <tr>
+                                        <td>@transaction.Id</td>
+                                        <td class="fw-bold">₹@transaction.Amount.ToString("N2")</td>
+                                        <td>@transaction.PaymentDate.ToString("MMM dd, yyyy HH:mm")</td>
+
+                                        <td>
+                                            @if (transaction.Status == "Paid")
+                                            {
+                                                <span class="badge bg-success">
+                                                    <i class="fas fa-check-circle me-1"></i> Paid
+                                                </span>
+                                            }
+                                            else if (transaction.Status == "Pending")
+                                            {
+                                                <span class="badge bg-warning text-dark">
+                                                    <i class="fas fa-clock me-1"></i> Pending
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-danger">
+                                                    <i class="fas fa-times-circle me-1"></i> @transaction.Status
+                                                </span>
+                                            }
+                                        </td>
+                                        <td class="text-center">
+                                            @if (transaction.Status == "Paid")
+                                            {
+                                                <a href="#" class="btn btn-sm btn-outline-primary view-receipt" data-id="@transaction.Id">
+                                                    <i class="fas fa-download me-1"></i> Receipt
+                                                </a>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">Not Available</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+
+               
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-receipt fa-4x text-muted mb-3"></i>
+                    <h5 class="text-muted">No transactions found</h5>
+                    <p class="text-muted">You haven't made any payments yet.</p>
+                    <button type="button" class="btn btn-primary mt-2" data-bs-toggle="modal" data-bs-target="#paymentModal">
+                        <i class="fas fa-plus-circle me-1"></i> Make Your First Payment
+                    </button>
+                </div>
+            }
+        </div>
+        @if (Model != null && Model.Any())
+        {
+            <div class="card-footer bg-white py-3">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <small class="text-muted">Showing @Model.Count() transaction(s)</small>
+                    </div>
+                    <div class="col-auto">
+                        <nav aria-label="Page navigation">
+                            <ul class="pagination pagination-sm mb-0">
+                                <li class="page-item disabled">
+                                    <a class="page-link" href="#">Previous</a>
+                                </li>
+                                <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                                <li class="page-item"><a class="page-link" href="#">2</a></li>
+                                <li class="page-item"><a class="page-link" href="#">3</a></li>
+                                <li class="page-item">
+                                    <a class="page-link" href="#">Next</a>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Payment Information -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">
+                <i class="fas fa-info-circle me-1"></i> Payment Information
+            </h6>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5 class="text-dark">Payment Methods</h5>
+                    <p class="mb-2">We accept the following payment methods:</p>
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-check-circle text-success me-2"></i> Credit/Debit Cards</li>
+                        <li><i class="fas fa-check-circle text-success me-2"></i> UPI Payments</li>
+                        <li><i class="fas fa-check-circle text-success me-2"></i> Net Banking</li>
+                        <li><i class="fas fa-check-circle text-success me-2"></i> Bank Transfer</li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <h5 class="text-dark">Need Help?</h5>
+                    <p>If you have any questions regarding your payments:</p>
+                    <div class="d-grid gap-2 d-md-block">
+                        <a href="#" class="btn btn-outline-primary">
+                            <i class="fas fa-question-circle me-1"></i> Payment FAQ
+                        </a>
+                        <a href="#" class="btn btn-outline-info">
+                            <i class="fas fa-headset me-1"></i> Contact Support
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Make Payment Modal -->
+<div class="modal fade" id="paymentModal" tabindex="-1" aria-labelledby="paymentModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="paymentModalLabel">Make a Payment</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="paymentForm">
+                    <div class="mb-3">
+                        <label for="paymentAmount" class="form-label">Amount (₹)</label>
+                        <input type="number" class="form-control" id="paymentAmount" required min="1">
+                    </div>
+                    <div class="mb-3">
+                        <label for="paymentMethod" class="form-label">Payment Method</label>
+                        <select class="form-select" id="paymentMethod" required>
+                            <option value="">Select payment method</option>
+                            <option value="Credit Card">Credit Card</option>
+                            <option value="Debit Card">Debit Card</option>
+                            <option value="UPI">UPI</option>
+                            <option value="Net Banking">Net Banking</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="paymentNotes" class="form-label">Notes (Optional)</label>
+                        <textarea class="form-control" id="paymentNotes" rows="2"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="proceedPayment">
+                    <i class="fas fa-credit-card me-1"></i> Proceed to Payment
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Receipt View Modal -->
+<div class="modal fade" id="receiptModal" tabindex="-1" aria-labelledby="receiptModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="receiptModalLabel">Payment Receipt</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="receiptContent">
+                <!-- Receipt content will be loaded here -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="printReceipt">
+                    <i class="fas fa-print me-1"></i> Print Receipt
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/js/payment-faq.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Enable search functionality
+            $("#searchTransactions").on("keyup", function () {
+                var value = $(this).val().toLowerCase();
+                $("#transactionsTable tbody tr").filter(function () {
+                    $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+                });
+            });
+
+            // Handle view receipt
+            $(".view-receipt").on("click", function (e) {
+                e.preventDefault();
+                var transactionId = $(this).data("id");
+
+                // In a real application, you would load the receipt via AJAX
+                // Here's a placeholder for demonstration purposes
+                $("#receiptContent").html(`
+                            <div class="p-4 border-bottom">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <img src="/images/college-logo.png" alt="College Logo" style="height: 60px;">
+                                        <h4 class="my-2">Payment Receipt</h4>
+                                    </div>
+                                    <div class="text-end">
+                                        <h6>Receipt #${transactionId}</h6>
+                                        <p class="mb-0">Date: ${new Date().toLocaleDateString()}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="p-4">
+                                <div class="row mb-4">
+                                    <div class="col-md-6">
+                                        <h6 class="text-muted">PAID BY</h6>
+                                        <p><strong>Student Name</strong><br>
+                                        student@example.com<br>
+                                        Student ID: STU123456</p>
+                                    </div>
+                                    <div class="col-md-6 text-md-end">
+                                        <h6 class="text-muted">PAID TO</h6>
+                                        <p><strong>College Name</strong><br>
+                                        College Address Line 1<br>
+                                        City, State - Pincode</p>
+                                    </div>
+                                </div>
+
+                                <table class="table table-bordered">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Description</th>
+                                            <th class="text-end">Amount</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Tuition Fee</td>
+                                            <td class="text-end">₹10,000.00</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Development Fee</td>
+                                            <td class="text-end">₹5,000.00</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Library Fee</td>
+                                            <td class="text-end">₹2,000.00</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Total</th>
+                                            <th class="text-end">₹17,000.00</th>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <div class="mt-4 p-3 bg-light">
+                                    <h6>Payment Information</h6>
+                                    <p class="mb-0">Payment Method: Credit Card<br>
+                                    Transaction ID: ${transactionId}<br>
+                                    Status: <span class="badge bg-success">PAID</span></p>
+                                </div>
+
+                                <div class="mt-4 text-center">
+                                    <p class="text-muted small">This is a computer generated receipt and does not require a physical signature.</p>
+                                </div>
+                            </div>
+                        `);
+
+                $("#receiptModal").modal("show");
+            });
+
+            // Handle print receipt
+            $("#printReceipt").on("click", function () {
+                var printContents = document.getElementById("receiptContent").innerHTML;
+                var originalContents = document.body.innerHTML;
+
+                document.body.innerHTML = printContents;
+                window.print();
+                document.body.innerHTML = originalContents;
+
+                // Rebind event handlers after restoring content
+                $(document).ready(function () {
+                    $("#printReceipt").on("click", function () {
+                        // Re-implement print functionality
+                    });
+                });
+            });
+
+            // Handle download statement
+            $("#downloadReceipt").on("click", function () {
+                var element = document.getElementById('transactionsSection');
+
+                var opt = {
+                    margin: 0.5,
+                    filename: 'Fee_Transactions_Statement.pdf',
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: { scale: 2 },
+                    jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+                };
+
+                html2pdf().from(element).set(opt).save();
+            });
+
+
+            // Handle payment form submission
+            $("#proceedPayment").on("click", function () {
+                if (!$("#paymentForm")[0].checkValidity()) {
+                    $("#paymentForm")[0].reportValidity();
+                    return;
+                }
+
+                alert("Payment gateway integration would be implemented here.");
+                $("#paymentModal").modal("hide");
+            });
+        });
+    </script>
+}
+
+
+
+
+

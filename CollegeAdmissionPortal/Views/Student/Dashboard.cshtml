@@ -1,0 +1,432 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using CollegeAdmissionPortal.Models
+@inject UserManager<ApplicationUser> UserManager
+@inject SignInManager<ApplicationUser> SignInManager
+@inject CollegeAdmissionPortal.Data.ApplicationDbContext _context
+@{
+    ViewData["Title"] = "Student Dashboard";
+    var userId = UserManager.GetUserId(User);
+    var user = await UserManager.FindByIdAsync(userId);
+    var application = _context.AdmissionForms.FirstOrDefault(a => a.StudentId == userId);
+    var paymentDone = _context.FeeTransactions.Any(p => p.StudentId == userId);
+}
+
+<div class="container py-5">
+    <!-- Header Section -->
+    <div class="row mb-4 align-items-center">
+        <div class="col-md-8">
+            <h1 class="display-5 fw-bold text-primary">Welcome, @user.FullName!</h1>
+            <p class="text-muted lead">Manage your admission journey from one place</p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <button class="btn btn-outline-secondary" type="button" data-bs-toggle="modal" data-bs-target="#profileModal">
+                <i class="bi bi-person-circle me-2"></i>My Profile
+            </button>
+        </div>
+    </div>
+
+    <!-- Status Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="flex-shrink-0 bg-primary bg-gradient p-3 rounded-circle me-3">
+                            <i class="bi bi-file-earmark-text text-white fs-4"></i>
+                        </div>
+                        <h5 class="card-title mb-0">Application Status</h5>
+                    </div>
+                    @if (application != null)
+                    {
+                        <div class="mt-3">
+                            <span class="d-block mb-1">Course Applied: <strong>@application.CourseApplied</strong></span>
+                            @if (application.Status == "Approved")
+                            {
+                                <span class="badge bg-success p-2"><i class="bi bi-check-circle me-1"></i> @application.Status</span>
+                            }
+                            else if (application.Status == "Pending")
+                            {
+                                <span class="badge bg-warning p-2"><i class="bi bi-hourglass-split me-1"></i> @application.Status</span>
+                            }
+                            else if (application.Status == "Rejected")
+                            {
+                                <span class="badge bg-danger p-2"><i class="bi bi-x-circle me-1"></i> @application.Status</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary p-2">@application.Status</span>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center mt-4">
+                            <p class="card-text text-muted">No applications submitted yet</p>
+                            <a asp-action="Apply" class="btn btn-sm btn-primary mt-2">
+                                <i class="bi bi-plus-circle me-2"></i>Apply Now
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="flex-shrink-0 bg-success bg-gradient p-3 rounded-circle me-3">
+                            <i class="bi bi-cash-coin text-white fs-4"></i>
+                        </div>
+                        <h5 class="card-title mb-0">Fee Status</h5>
+                    </div>
+                    @if (application != null && application.Status == "Approved")
+                    {
+                        <div class="mt-3">
+                            @if (paymentDone)
+                            {
+                                <div class="text-center p-2 bg-success bg-opacity-10 rounded">
+                                    <i class="bi bi-check-circle-fill text-success fs-1"></i>
+                                    <h6 class="mt-2 mb-0">Fee Payment Complete</h6>
+                                    <small class="text-muted">Your admission is confirmed</small>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="text-center p-3">
+                                    <p class="text-danger mb-2"><i class="bi bi-exclamation-triangle-fill me-1"></i> Payment Required</p>
+                                    <a asp-action="Payment" class="btn btn-success">
+                                        <i class="bi bi-credit-card me-2"></i>Pay Now
+                                    </a>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center mt-4">
+                            <p class="card-text text-muted">Fee payment available after approval</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="flex-shrink-0 bg-info bg-gradient p-3 rounded-circle me-3">
+                            <i class="bi bi-bell text-white fs-4"></i>
+                        </div>
+                        <h5 class="card-title mb-0">Notifications</h5>
+                    </div>
+                    <div class="notifications-list">
+                        @if (application != null && application.Status == "Approved" && !paymentDone)
+                        {
+                            <div class="alert alert-warning py-2 d-flex align-items-center">
+                                <i class="bi bi-exclamation-circle me-2"></i>
+                                <small>Fee payment pending. Complete now to confirm your seat.</small>
+                            </div>
+                        }
+                        @if (application == null)
+                        {
+                            <div class="alert alert-info py-2 d-flex align-items-center">
+                                <i class="bi bi-info-circle me-2"></i>
+                                <small>Admission applications are open. Apply now!</small>
+                            </div>
+                        }
+                        <div class="alert alert-success py-2 d-flex align-items-center">
+                            <i class="bi bi-calendar-event me-2"></i>
+                            <small>Academic year begins on August 1, 2025</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions Section -->
+    <div class="card border-0 shadow mb-4">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0"><i class="bi bi-lightning-charge me-2 text-primary"></i>Quick Actions</h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-3 col-sm-6">
+                    <a asp-action="Apply" class="text-decoration-none">
+                        <div class="card h-100 border-0 shadow-sm hover-card">
+                            <div class="card-body text-center py-4">
+                                <div class="icon-circle bg-primary bg-opacity-10 mx-auto mb-3">
+                                    <i class="bi bi-pencil-square text-primary"></i>
+                                </div>
+                                <h6 class="card-title mb-0 text-dark">Apply for Course</h6>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <a asp-action="Applications" class="text-decoration-none">
+                        <div class="card h-100 border-0 shadow-sm hover-card">
+                            <div class="card-body text-center py-4">
+                                <div class="icon-circle bg-info bg-opacity-10 mx-auto mb-3">
+                                    <i class="bi bi-list-check text-info"></i>
+                                </div>
+                                <h6 class="card-title mb-0 text-dark">My Applications</h6>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <a asp-action="Payment" class="text-decoration-none">
+                        <div class="card h-100 border-0 shadow-sm hover-card">
+                            <div class="card-body text-center py-4">
+                                <div class="icon-circle bg-success bg-opacity-10 mx-auto mb-3">
+                                    <i class="bi bi-credit-card text-success"></i>
+                                </div>
+                                <h6 class="card-title mb-0 text-dark">Make Payment</h6>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <a asp-action="Transactions" class="text-decoration-none">
+                        <div class="card h-100 border-0 shadow-sm hover-card">
+                            <div class="card-body text-center py-4">
+                                <div class="icon-circle bg-secondary bg-opacity-10 mx-auto mb-3">
+                                    <i class="bi bi-receipt text-secondary"></i>
+                                </div>
+                                <h6 class="card-title mb-0 text-dark">Transactions</h6>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Timeline -->
+    @if (application != null)
+    {
+        <div class="card border-0 shadow mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0"><i class="bi bi-clock-history me-2 text-primary"></i>Application Timeline</h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-marker bg-success"></div>
+                        <div class="timeline-content">
+                            <h6 class="mb-1">Application Submitted</h6>
+                          @*   <p class="text-muted small mb-0">@application.CreatedAt.ToString("MMM d, yyyy")</p> *@
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-marker @(application.Status != "Pending" ? "bg-success" : "bg-secondary")"></div>
+                        <div class="timeline-content">
+                            <h6 class="mb-1">Application Review</h6>
+                            @if (application.Status != "Pending")
+                            {
+                               @*  <p class="text-muted small mb-0">Completed on @application.UpdatedAt?.ToString("MMM d, yyyy")</p> *@
+                            }
+                            else
+                            {
+                                <p class="text-muted small mb-0">In progress</p>
+                            }
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-marker @(application.Status == "Accepted" ? "bg-success" : "bg-secondary")"></div>
+                        <div class="timeline-content">
+                            <h6 class="mb-1">Admission Decision</h6>
+                            @if (application.Status == "Accepted")
+                            {
+                                <p class="text-success small mb-0">Approved</p>
+                            }
+                            else if (application.Status == "Rejected")
+                            {
+                                <p class="text-danger small mb-0">Not approved</p>
+                            }
+                            else
+                            {
+                                <p class="text-muted small mb-0">Pending</p>
+                            }
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-marker @(paymentDone ? "bg-success" : "bg-secondary")"></div>
+                        <div class="timeline-content">
+                            <h6 class="mb-1">Fee Payment</h6>
+                            @if (paymentDone)
+                            {
+                                <p class="text-success small mb-0">Completed</p>
+                            }
+                            else
+                            {
+                                <p class="text-muted small mb-0">Pending</p>
+                            }
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-marker @(paymentDone ? "bg-success" : "bg-secondary")"></div>
+                        <div class="timeline-content">
+                            <h6 class="mb-1">Admission Confirmed</h6>
+                            @if (paymentDone)
+                            {
+                                <p class="text-success small mb-0">Congratulations! Your admission is confirmed.</p>
+                            }
+                            else
+                            {
+                                <p class="text-muted small mb-0">Pending fee payment</p>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Academic Calendar -->
+    <div class="card border-0 shadow">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0"><i class="bi bi-calendar3 me-2 text-primary"></i>Academic Calendar</h5>
+        </div>
+        <div class="card-body p-4">
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <div class="p-3 border rounded bg-light">
+                        <h6 class="text-primary">Orientation</h6>
+                        <p class="small mb-0">July 25, 2025</p>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="p-3 border rounded bg-light">
+                        <h6 class="text-primary">Classes Begin</h6>
+                        <p class="small mb-0">August 1, 2025</p>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="p-3 border rounded bg-light">
+                        <h6 class="text-primary">Mid-term Exams</h6>
+                        <p class="small mb-0">October 15-20, 2025</p>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="p-3 border rounded bg-light">
+                        <h6 class="text-primary">Final Exams</h6>
+                        <p class="small mb-0">December 10-20, 2025</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Profile Modal -->
+<div class="modal fade" id="profileModal" tabindex="-1" aria-labelledby="profileModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="profileModalLabel">My Profile</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center mb-4">
+                    <div class="avatar-placeholder bg-primary text-white rounded-circle mx-auto mb-3">
+                        @user.FullName.Substring(0, 1)
+                    </div>
+                    <h5>@user.FullName</h5>
+                    <p class="text-muted">@user.Email</p>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Student ID</label>
+                    <input type="text" class="form-control" value="@userId" readonly>
+                </div>
+
+               @*  <div class="mb-3">
+                    <label class="form-label">Account Created</label>
+                    <input type="text" class="form-control" value="@user.CreatedAt.ToString("MMM d, yyyy")" readonly>
+                </div> *@
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <a asp-action="EditProfile" class="btn btn-primary">Edit Profile</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Custom styles for the dashboard */
+    .icon-circle {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .icon-circle i {
+            font-size: 1.5rem;
+        }
+
+    .hover-card {
+        transition: all 0.3s ease;
+    }
+
+        .hover-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+        }
+
+    .timeline {
+        position: relative;
+        padding: 0;
+        list-style: none;
+    }
+
+    .timeline-item {
+        position: relative;
+        display: flex;
+        margin-bottom: 25px;
+    }
+
+    .timeline-marker {
+        position: relative;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        margin-right: 15px;
+        margin-top: 5px;
+    }
+
+        .timeline-marker:after {
+            content: '';
+            position: absolute;
+            left: 7px;
+            top: 16px;
+            height: 100%;
+            width: 2px;
+            background: #e9ecef;
+        }
+
+    .timeline-item:last-child .timeline-marker:after {
+        display: none;
+    }
+
+    .avatar-placeholder {
+        width: 80px;
+        height: 80px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        font-weight: bold;
+    }
+
+    .notifications-list .alert {
+        margin-bottom: 10px;
+    }
+</style>

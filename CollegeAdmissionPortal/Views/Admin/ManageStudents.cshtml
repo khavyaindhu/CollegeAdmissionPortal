@@ -1,0 +1,249 @@
+﻿@model IEnumerable<CollegeAdmissionPortal.Models.PendingApplicationViewModel>
+
+@{
+    ViewData["Title"] = "Manage Student Applications";
+}
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["SuccessMessage"]
+    </div>
+}
+
+
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar (same as dashboard for consistency) -->
+        <div class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse">
+            <div class="position-sticky pt-3">
+                <div class="text-center mb-4">
+                    <img src="/images/college-logo.png" alt="College Logo" class="img-fluid mb-3" style="max-width: 120px;">
+                    <h5 class="text-dark">Admin Control Panel</h5>
+                    <hr>
+                </div>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Admin" asp-action="Dashboard">
+                            <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" aria-current="page" asp-controller="Admin" asp-action="ManageStudents">
+                            <i class="fas fa-user-graduate me-2"></i> Student Applications
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Admin" asp-action="ManageCourses">
+                            <i class="fas fa-book me-2"></i> Course Fee Management
+                        </a>
+                    </li>
+
+                </ul>
+                <hr>
+                <div class="px-3 mt-4">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body">
+                            <h6 class="card-title">Need Help?</h6>
+                            <p class="card-text small">Contact system administrator or view documentation</p>
+                            <a href="#" class="btn btn-sm btn-light">Support</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">Student Applications Management</h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <div class="input-group me-2">
+                        <input type="text" class="form-control" id="searchInput" placeholder="Search applications">
+                        <button class="btn btn-outline-secondary" type="button">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle">
+                        <i class="fas fa-filter me-1"></i> Filter
+                    </button>
+                </div>
+            </div>
+
+            <!-- Status Tabs -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-white py-3">
+                    <ul class="nav nav-tabs card-header-tabs">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="#pending" data-bs-toggle="tab">
+                                <i class="fas fa-clock me-1"></i> Pending
+                                <span class="badge bg-warning text-dark ms-1">@(Model?.Count() ?? 0)</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#accepted" data-bs-toggle="tab">
+                                <i class="fas fa-check-circle me-1"></i> Accepted
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#rejected" data-bs-toggle="tab">
+                                <i class="fas fa-times-circle me-1"></i> Rejected
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="card-body p-0">
+                    <div class="tab-content">
+                        <!-- Pending Tab -->
+                        <div class="tab-pane fade show active" id="pending">
+                            <div class="table-responsive">
+                                <table class="table table-hover" id="applicationsTable">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>#</th>
+                                            <th><i class="fas fa-user me-1"></i> Student Name</th>
+                                            <th><i class="fas fa-book me-1"></i> Course Applied</th>
+                                            <th><i class="fas fa-calendar-alt me-1"></i> Application Date</th>
+                                            <th><i class="fas fa-info-circle me-1"></i> Status</th>
+                                            <th class="text-center"><i class="fas fa-cogs me-1"></i> Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @if (Model != null && Model.Any())
+                                        {
+                                            int counter = 1;
+                                            @foreach (var app in Model)
+                                            {
+                                                <tr>
+                                                    <td>@counter</td>
+                                                    <td>
+                                                        <div class="d-flex align-items-center">
+                                                            <div class="avatar avatar-sm bg-primary text-white rounded-circle me-2" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">
+                                                                @app.FullName.Substring(0, 1)
+                                                            </div>
+                                                            @app.FullName
+                                                        </div>
+                                                    </td>
+                                                    <td>@app.CourseApplied</td>
+                                                    <td>@app.ApplicationDate.ToString("yyyy-MM-dd")</td>
+                                                    <td><span class="badge bg-warning text-dark">@app.Status</span></td>
+                                                    <td class="text-center">
+                                                        <div class="d-flex justify-content-center gap-2">
+                                                            <form asp-action="Accept" asp-route-id="@app.ApplicationId" method="post" class="d-inline">
+                                                                <button type="submit" class="btn btn-success btn-sm">
+                                                                    <i class="fas fa-check me-1"></i> Accept
+                                                                </button>
+                                                            </form>
+                                                            <form asp-action="Reject" asp-route-id="@app.ApplicationId" method="post" class="d-inline">
+                                                                <button type="submit" class="btn btn-danger btn-sm">
+                                                                    <i class="fas fa-times me-1"></i> Reject
+                                                                </button>
+                                                            </form>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                                counter++;
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <tr>
+                                                <td colspan="6" class="text-center py-4">
+                                                    <div class="alert alert-info mb-0">
+                                                        <i class="fas fa-info-circle me-2"></i> No pending applications found
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Accepted Tab -->
+                        <div class="tab-pane fade" id="accepted">
+                            <div id="accepted-content" class="p-4">
+                                <!-- Accepted Applications Table will be loaded here -->
+                            </div>
+                        </div>
+
+                        <!-- Rejected Tab -->
+                        <div class="tab-pane fade" id="rejected">
+                            <div id="rejected-content" class="p-4">
+                                <!-- Rejected Applications Table will be loaded here -->
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="card-footer bg-white py-3">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <small class="text-muted">Showing @(Model?.Count() ?? 0) pending applications</small>
+                        </div>
+                        <div class="col-auto">
+                            <nav aria-label="Page navigation">
+                                <ul class="pagination pagination-sm mb-0">
+                                    <li class="page-item disabled">
+                                        <a class="page-link" href="#">Previous</a>
+                                    </li>
+                                    <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                                    <li class="page-item"><a class="page-link" href="#">2</a></li>
+                                    <li class="page-item"><a class="page-link" href="#">3</a></li>
+                                    <li class="page-item">
+                                        <a class="page-link" href="#">Next</a>
+                                    </li>
+                                </ul>
+                            </nav>
+                        </div>
+                    </div>
+                </div>
+
+            </div> <!-- card -->
+        </main> <!-- main -->
+    </div> <!-- row -->
+</div> <!-- container-fluid -->
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Enable tooltips
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+            var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl)
+            });
+
+            // Search filter
+            $("#searchInput").on("keyup", function () {
+                var value = $(this).val().toLowerCase();
+                $("#applicationsTable tbody tr").filter(function () {
+                    $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+                });
+            });
+
+            // Load Accepted Applications when clicking Accepted Tab
+            $('a[href="#accepted"]').on('click', function () {
+                $.ajax({
+                    url: '@Url.Action("AcceptedApplications", "Admin")',
+                    type: 'GET',
+                    success: function (data) {
+                        $('#accepted-content').html(data);
+                    }
+                });
+            });
+
+            // Load Rejected Applications when clicking Rejected Tab
+            $('a[href="#rejected"]').on('click', function () {
+                $.ajax({
+                    url: '@Url.Action("RejectedApplications", "Admin")',
+                    type: 'GET',
+                    success: function (data) {
+                        $('#rejected-content').html(data);
+                    }
+                });
+            });
+
+        });
+    </script>
+}
+

@@ -1,0 +1,186 @@
+﻿@model CollegeAdmissionPortal.Models.StudentApplicationViewModel
+@{
+    ViewData["Title"] = "Application Summary";
+}
+
+<div id="pdf-content" class="container py-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h2 class="fw-bold text-primary border-bottom pb-2">Application Summary</h2>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Personal Information Section -->
+        <div class="col-md-12">
+            <div class="card shadow-sm border-0 mb-4 rounded-3">
+                <div class="card-header bg-primary bg-gradient text-white py-3">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-person-circle me-2 fs-5"></i>
+                        <h5 class="mb-0 fw-semibold">Personal Information</h5>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <div class="text-muted small mb-1">Full Name</div>
+                            <div class="fw-semibold">@Model.FullName</div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="text-muted small mb-1">Email Address</div>
+                            <div class="fw-semibold">@Model.Email</div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="text-muted small mb-1">Contact Number</div>
+                            <div class="fw-semibold">@(Model.PhoneNumber ?? "Not Provided")</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Application Details Section -->
+        <div class="col-md-7">
+            <div class="card shadow-sm border-0 mb-4 rounded-3 h-100">
+                <div class="card-header bg-success bg-gradient text-white py-3">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-file-earmark-text me-2 fs-5"></i>
+                        <h5 class="mb-0 fw-semibold">Application Details</h5>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    @if (!string.IsNullOrEmpty(Model.CourseApplied))
+                    {
+                        <div class="mb-4">
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <div class="text-muted small mb-1">Program Applied For</div>
+                                    <div class="fw-semibold fs-5">@Model.CourseApplied</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="text-muted small mb-1">Application Date</div>
+                                    <div class="fw-semibold">@(Model.ApplicationDate?.ToString("MMMM d, yyyy") ?? "Not Available")</div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="text-muted small mb-2">Application Status</div>
+                                    @if (Model.ApplicationStatus == "Accepted")
+                                    {
+                                        <div class="d-flex align-items-center">
+                                            <span class="badge bg-success px-3 py-2 fs-6"><i class="bi bi-check-circle me-1"></i> Accepted</span>
+                                            <span class="ms-3 text-success small">Your application has been approved</span>
+                                        </div>
+                                    }
+                                    else if (Model.ApplicationStatus == "Pending")
+                                    {
+                                        <div class="d-flex align-items-center">
+                                            <span class="badge bg-warning text-dark px-3 py-2 fs-6"><i class="bi bi-hourglass-split me-1"></i> Under Review</span>
+                                            <span class="ms-3 text-warning small">Your application is being processed</span>
+                                        </div>
+                                    }
+                                    else if (Model.ApplicationStatus == "Rejected")
+                                    {
+                                        <div class="d-flex align-items-center">
+                                            <span class="badge bg-danger px-3 py-2 fs-6"><i class="bi bi-x-circle me-1"></i> Not Approved</span>
+                                            <span class="ms-3 text-danger small">Please contact admissions for more information</span>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary px-3 py-2 fs-6">Status Unavailable</span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info d-flex align-items-center">
+                            <i class="bi bi-info-circle fs-4 me-3"></i>
+                            <div>
+                                <h6 class="mb-1">No Application Submitted</h6>
+                                <p class="mb-0 small">You have not submitted an application yet. Please complete the application process.</p>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Information Section -->
+        <div class="col-md-5">
+            <div class="card shadow-sm border-0 mb-4 rounded-3 h-100">
+                <div class="card-header bg-info bg-gradient text-white py-3">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-credit-card me-2 fs-5"></i>
+                        <h5 class="mb-0 fw-semibold">Payment Details</h5>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    @if (Model.PaymentDone)
+                    {
+                        <div class="mb-3 border-bottom pb-3">
+                            <div class="text-muted small mb-1">Transaction Amount</div>
+                            <div class="fw-bold fs-4">₹@Model.PaymentAmount?.ToString("N2")</div>
+                        </div>
+                        <div class="mb-3">
+                            <div class="text-muted small mb-1">Payment Date</div>
+                            <div class="fw-semibold">@Model.PaymentDate?.ToString("MMMM d, yyyy") at @Model.PaymentDate?.ToString("h:mm tt")</div>
+                        </div>
+                        <div class="mt-4">
+                            <span class="badge bg-success px-3 py-2"><i class="bi bi-check-circle-fill me-1"></i> Payment Verified</span>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning d-flex align-items-center border-0 bg-warning bg-opacity-10">
+                            <i class="bi bi-exclamation-triangle-fill fs-4 me-3 text-warning"></i>
+                            <div>
+                                <h6 class="fw-bold mb-1">Payment Pending</h6>
+                                <p class="mb-2 small">No payment records found for your application.</p>
+                                <a href="#" class="btn btn-sm btn-warning">
+                                    <i class="bi bi-credit-card me-1"></i> Make Payment
+                                </a>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="d-flex justify-content-between mt-4">
+        <a asp-action="Dashboard" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+        </a>
+        <div>
+            <a href="#" class="btn btn-outline-primary me-2" onclick="generatePDF()">
+                <i class="bi bi-printer me-1"></i> Print Summary
+            </a>
+           
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+
+<script>
+    function generatePDF() {
+        const element = document.getElementById('pdf-content');
+
+        var opt = {
+            margin: 0.5,
+            filename: 'ApplicationSummary.pdf',
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2 },
+            jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+        };
+
+        html2pdf().from(element).set(opt).save();
+    }
+</script>
+
+

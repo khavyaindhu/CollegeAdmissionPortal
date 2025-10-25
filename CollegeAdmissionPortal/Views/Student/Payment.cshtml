@@ -1,0 +1,380 @@
+﻿@{
+    ViewData["Title"] = "Payment Portal";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow border-0">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0 fw-semibold"><i class="bi bi-credit-card-2-front me-2"></i>Secure Payment Portal</h4>
+                </div>
+                <div class="card-body p-4">
+                    @if (ViewBag.Message != null)
+                    {
+                        <div class="alert alert-warning alert-dismissible fade show">
+                            <i class="bi bi-info-circle me-2"></i>@ViewBag.Message
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="mb-4 p-3 bg-light rounded">
+                            <div class="row mb-2">
+                                <div class="col-md-4 fw-bold text-secondary">Course:</div>
+                                <div class="col-md-8">@ViewBag.CourseName</div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-md-4 fw-bold text-secondary">Amount Due:</div>
+                                <div class="col-md-8 fw-bold">₹@ViewBag.Amount</div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4 fw-bold text-secondary">Due Date:</div>
+                                <div class="col-md-8">May 30, 2025</div>
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-light border mb-4">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-shield-check me-2 fs-4 text-success"></i>
+                                <small>Your payment information is encrypted and secure. We adhere to PCI DSS and industry-standard security protocols.</small>
+                            </div>
+                        </div>
+                        
+                        <form asp-action="PaymentConfirmed" method="post" id="paymentForm">
+                            <input type="hidden" name="amount" value="@ViewBag.Amount" />
+                            
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold">Select Payment Method</label>
+                                <div class="row g-2">
+                                    <div class="col-md-3">
+                                        <div class="form-check payment-option">
+                                            <input class="form-check-input" type="radio" name="paymentMethod" id="creditCard" value="credit" checked>
+                                            <label class="form-check-label d-flex align-items-center" for="creditCard">
+                                                <i class="bi bi-credit-card me-2 text-primary"></i> Card
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="form-check payment-option">
+                                            <input class="form-check-input" type="radio" name="paymentMethod" id="upi" value="upi">
+                                            <label class="form-check-label d-flex align-items-center" for="upi">
+                                                <i class="bi bi-phone me-2 text-primary"></i> UPI
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="form-check payment-option">
+                                            <input class="form-check-input" type="radio" name="paymentMethod" id="netBanking" value="netBanking">
+                                            <label class="form-check-label d-flex align-items-center" for="netBanking">
+                                                <i class="bi bi-bank me-2 text-primary"></i> Net Banking
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="form-check payment-option">
+                                            <input class="form-check-input" type="radio" name="paymentMethod" id="wallet" value="wallet">
+                                            <label class="form-check-label d-flex align-items-center" for="wallet">
+                                                <i class="bi bi-wallet2 me-2 text-primary"></i> Wallet
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Credit Card Payment Form -->
+                            <div id="creditCardForm" class="payment-method-form">
+                                <div class="mb-3">
+                                    <label for="cardNumber" class="form-label">Card Number</label>
+                                    <div class="input-group">
+                                        <input type="text" class="form-control" id="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19">
+                                        <span class="input-group-text">
+                                            <i class="bi bi-credit-card"></i>
+                                        </span>
+                                    </div>
+                                    <div class="form-text">fa
+
+                                        <img src="/images/paymentcard.png" alt="payment-cards" class="me-1" style="height: 20px;" />
+                                        We accept all major credit & debit cards
+                                    </div>
+                                </div>
+                                
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label for="expiryDate" class="form-label">Expiry Date</label>
+                                        <input type="text" class="form-control" id="expiryDate" placeholder="MM/YY" maxlength="5">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="cvv" class="form-label">CVV</label>
+                                        <div class="input-group">
+                                            <input type="password" class="form-control" id="cvv" placeholder="123" maxlength="3">
+                                            <span class="input-group-text">
+                                                <i class="bi bi-question-circle" data-bs-toggle="tooltip" title="3-digit code on back of card"></i>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-4">
+                                    <label for="nameOnCard" class="form-label">Name on Card</label>
+                                    <input type="text" class="form-control" id="nameOnCard" placeholder="John Smith">
+                                </div>
+                            </div>
+                            
+                            <!-- UPI Payment Form -->
+                            <div id="upiForm" class="payment-method-form d-none">
+                                <div class="mb-3">
+                                    <label for="upiId" class="form-label">UPI ID</label>
+                                    <div class="input-group">
+                                        <input type="text" class="form-control" id="upiId" placeholder="name@upi">
+                                        <span class="input-group-text">
+                                            <i class="bi bi-phone"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="text-center mb-3">
+                                    <img src="/images/qrcode.jpg" alt="QR Code" class="img-fluid" style="max-width: 200px;"/>
+                                    <p class="form-text mt-2">Scan this QR code with any UPI app</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Net Banking Form -->
+                            <div id="netBankingForm" class="payment-method-form d-none">
+                                <div class="mb-3">
+                                    <label for="bankSelect" class="form-label">Select Bank</label>
+                                    <select class="form-select" id="bankSelect">
+                                        <option selected disabled>Choose your bank</option>
+                                        <option>State Bank of India</option>
+                                        <option>HDFC Bank</option>
+                                        <option>ICICI Bank</option>
+                                        <option>Axis Bank</option>
+                                        <option>Punjab National Bank</option>
+                                        <option>Bank of Baroda</option>
+                                        <option>Other Banks</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <!-- Wallet Form -->
+                            <div id="walletForm" class="payment-method-form d-none">
+                                <div class="mb-3">
+                                    <label class="form-label">Select Wallet</label>
+                                    <div class="row g-2">
+                                        <div class="col-4">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="walletType" id="paytm" value="paytm" checked>
+                                                <label class="form-check-label" for="paytm">Paytm</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-4">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="walletType" id="phonepe" value="phonepe">
+                                                <label class="form-check-label" for="phonepe">PhonePe</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-4">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="walletType" id="amazonpay" value="amazonpay">
+                                                <label class="form-check-label" for="amazonpay">Amazon Pay</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="mobileNumber" class="form-label">Mobile Number</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">+91</span>
+                                        <input type="text" class="form-control" id="mobileNumber" placeholder="9876543210" maxlength="10">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-check mb-4">
+                                <input class="form-check-input" type="checkbox" id="savePaymentInfo">
+                                <label class="form-check-label" for="savePaymentInfo">
+                                    Save this payment method for future transactions
+                                </label>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <div>
+                                    <p class="mb-0 fw-bold">Total Amount: <span class="text-primary">₹@ViewBag.Amount</span></p>
+                                    <small class="text-muted">Includes all applicable taxes</small>
+                                </div>
+                                <div>
+                                    <button type="submit" class="btn btn-primary px-4 py-2">
+                                        <i class="bi bi-lock-fill me-2"></i>Pay Now
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-4 text-center">
+                                <img src="/images/securepayment.png" alt="payment-security-badges" class="img-fluid" />
+                                <p class="form-text mt-2">256-bit encrypted payment | PCI DSS Compliant</p>
+                            </div>
+                        </form>
+                    }
+                </div>
+                <div class="card-footer bg-white text-center text-muted py-3">
+                    <div class="row align-items-center">
+                        <div class="col-md-6 text-md-start">
+                            <small>Transaction ID: TXN-@(DateTime.Now.ToString("yyyyMMdd"))-@(new Random().Next(10000, 99999))</small>
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            <small>For payment assistance, please contact <a href="mailto:finance@example.com">finance@example.com</a></small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .payment-option:hover {
+        cursor: pointer;
+        background-color: #f8f9fa;
+    }
+    
+    .payment-option label {
+        cursor: pointer;
+    }
+</style>
+
+<script>
+    // Toggle between payment methods
+    document.addEventListener('DOMContentLoaded', function() {
+        const paymentMethods = document.querySelectorAll('input[name="paymentMethod"]');
+        const paymentForms = document.querySelectorAll('.payment-method-form');
+        
+        paymentMethods.forEach(method => {
+            method.addEventListener('change', function() {
+                // Hide all forms
+                paymentForms.forEach(form => {
+                    form.classList.add('d-none');
+                });
+                
+                // Show selected form
+                const selectedForm = document.getElementById(this.value + 'Form');
+                if (selectedForm) {
+                    selectedForm.classList.remove('d-none');
+                }
+            });
+        });
+        
+        // Format card number with spaces
+        const cardNumberInput = document.getElementById('cardNumber');
+        if (cardNumberInput) {
+            cardNumberInput.addEventListener('input', function(e) {
+                let value = e.target.value.replace(/\D/g, '');
+                let formattedValue = '';
+                
+                for (let i = 0; i < value.length; i++) {
+                    if (i > 0 && i % 4 === 0) {
+                        formattedValue += ' ';
+                    }
+                    formattedValue += value[i];
+                }
+                
+                e.target.value = formattedValue;
+            });
+        }
+        
+        // Format expiry date with slash
+        const expiryDateInput = document.getElementById('expiryDate');
+        if (expiryDateInput) {
+            expiryDateInput.addEventListener('input', function(e) {
+                let value = e.target.value.replace(/\D/g, '');
+                
+                if (value.length > 2) {
+                    value = value.substring(0, 2) + '/' + value.substring(2, 4);
+                }
+                
+                e.target.value = value;
+            });
+        }
+        
+        // Add form validation (simplified)
+        const paymentForm = document.getElementById('paymentForm');
+        if (paymentForm) {
+            paymentForm.addEventListener('submit', function(e) {
+                // For demo purposes, show a processing animation
+                const submitBtn = this.querySelector('button[type="submit"]');
+                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Processing...';
+                submitBtn.disabled = true;
+                
+                // In a real implementation, you would validate the form here
+                // and handle the submission to a payment processor
+                
+                // Simulating processing delay
+                setTimeout(() => {
+                    // For demo, we'll just let the form submit
+                    return true;
+                }, 1500);
+            });
+        }
+    });
+</script>
+
+
+
+
+
+
+
+<!-- @{
+    ViewData["Title"] = "Payment Portal";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow border-0">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0 fw-semibold"><i class="bi bi-credit-card-2-front me-2"></i>Secure Payment Portal</h4>
+                </div>
+                <div class="card-body p-4">
+                    @if (ViewBag.Message != null)
+                    {
+                        <div class="alert alert-warning alert-dismissible fade show">
+                            <i class="bi bi-info-circle me-2"></i>@ViewBag.Message
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="mb-4 p-3 bg-light rounded">
+                            <div class="row mb-3">
+                                <div class="col-md-4 fw-bold text-secondary">Course:</div>
+                                <div class="col-md-8">@ViewBag.CourseName</div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4 fw-bold text-secondary">Amount Due:</div>
+                                <div class="col-md-8 fw-bold">₹@ViewBag.Amount</div>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-light border mb-4">
+                            <i class="bi bi-shield-check me-2 text-success"></i>
+                            <small>Your payment information is encrypted and secure. We adhere to industry-standard security protocols.</small>
+                        </div>
+
+                        <form asp-action="PaymentConfirmed" method="post">
+                            <input type="hidden" name="amount" value="@ViewBag.Amount" />
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary px-4 py-2">
+                                    <i class="bi bi-lock-fill me-2"></i>Proceed to Secure Payment
+                                </button>
+                            </div>
+                        </form>
+
+                    }
+                </div>
+                <div class="card-footer bg-white text-center text-muted py-3">
+                    <small>For payment assistance, please contact <a href="mailto:finance@example.com">finance@example.com</a></small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div> -->

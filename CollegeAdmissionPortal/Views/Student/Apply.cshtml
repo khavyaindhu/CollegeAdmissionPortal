@@ -1,0 +1,228 @@
+﻿@model CollegeAdmissionPortal.Models.AdmissionForm
+@using Microsoft.AspNetCore.Identity
+@inject CollegeAdmissionPortal.Data.ApplicationDbContext _context
+@{
+    ViewData["Title"] = "Apply for Course";
+    var courses = _context.Courses.ToList();
+}
+
+<div class="container py-5">
+    <!-- Breadcrumb Navigation -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+            <li class="breadcrumb-item"><a asp-action="Dashboard">Dashboard</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Apply for Course</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <!-- Left Column - Form -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-gradient bg-primary text-white py-3">
+                    <h4 class="mb-0" id="formTitle"><i class="bi bi-mortarboard me-2"></i>Apply for Admission</h4>
+                </div>
+                <div class="card-body p-4" id="formBody">
+                    <p class="text-muted mb-4" id="formDescription">
+                        Please select the course you wish to apply for. All applications are subject to review by the admissions committee.
+                    </p>
+                    <form asp-action="Apply" method="post" class="needs-validation" novalidate>
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                        <div class="mb-4">
+                            <label asp-for="CourseApplied" class="form-label fw-bold">Select Course</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-book"></i></span>
+                                <select asp-for="CourseApplied" class="form-select form-select-lg" required>
+                                    <option value="">-- Select a Course --</option>
+                                    @foreach (var course in courses)
+                                    {
+                                        <option value="@course.CourseName">@course.CourseName - ₹@course.Fee</option>
+                                    }
+                                </select>
+                            </div>
+                            <span asp-validation-for="CourseApplied" class="text-danger"></span>
+                            <div class="form-text">Choose the course you wish to apply for. Fees are shown next to each course name.</div>
+                        </div>
+
+                        <div class="mt-4 mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="termsCheck" required>
+                                <label class="form-check-label" for="termsCheck">
+                                    I confirm that all information provided is accurate and complete
+                                </label>
+                                <div class="invalid-feedback">
+                                    You must agree before submitting.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <a asp-action="Dashboard" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-2"></i>Back to Dashboard
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-send me-2"></i>Submit Application
+                            </button>
+                        </div>
+                    </form>
+
+                   
+
+                </div>
+
+                 <div id="paymentSection" style="display: none;">
+                        <hr />
+                        <h5>Proceed to Payment</h5>
+                        <p>Your application is approved! Click below to complete your admission by paying the course fee.</p>
+                        <a href="/Student/Payment" class="btn btn-success">
+                            <i class="bi bi-credit-card me-2"></i>Go to Payment
+                        </a>
+                    </div>
+            </div>
+      
+      
+
+        </div>
+
+        <!-- Right Column - Info & Timeline -->
+        <div class="col-lg-4">
+
+            @await Html.PartialAsync("_ApplicationProcess")
+            <!-- Important Information Card -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-light py-3">
+                    <h5 class="mb-0"><i class="bi bi-exclamation-circle me-2 text-warning"></i>Important Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info p-3 mb-3">
+                        <i class="bi bi-calendar-check me-2"></i>
+                        <strong>Application Deadline:</strong>
+                        <p class="mb-0 small">July 15, 2025</p>
+                    </div>
+                    <div class="alert alert-warning p-3">
+                        <i class="bi bi-lightbulb me-2"></i>
+                        <strong>Please Note:</strong>
+                        <p class="mb-0 small">All applications are reviewed on a first-come, first-served basis. Limited seats available.</p>
+                    </div>
+                    <hr>
+                    <p class="mb-0 small">
+                        <i class="bi bi-question-circle me-2"></i>
+                        Need help? Contact our <a href="#" class="text-decoration-none">admissions team</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+
+    <script>
+        // Save progress flag on submit
+        document.querySelector("form")?.addEventListener("submit", function () {
+            sessionStorage.setItem("triggerProgress", "true");
+        });
+
+        function safeUpdate(id, updateFn) {
+            const el = document.getElementById(id);
+            if (el) updateFn(el);
+        }
+
+        window.onload = function () {
+            if (sessionStorage.getItem("triggerProgress") === "true") {
+
+                // Step 2 update
+                setTimeout(() => {
+                    safeUpdate("step2", el => el.classList.add("active"));
+                    safeUpdate("formTitle", el => el.innerHTML = '<i class="bi bi-search me-2"></i>Application Review Complete');
+                    safeUpdate("formDescription", el => el.textContent = "Your application has been reviewed. Awaiting decision...");
+                }, 3000);
+
+                // Step 3 update
+                setTimeout(() => {
+                    safeUpdate("step3", el => el.classList.add("active"));
+                    safeUpdate("formTitle", el => el.innerHTML = '<i class="bi bi-check-circle me-2"></i>Admission Approved');
+                    safeUpdate("formDescription", el => el.textContent = "Congratulations! You have been selected for the course.");
+                    safeUpdate("paymentSection", el => el.style.display = "block");
+                }, 6000);
+
+                sessionStorage.removeItem("triggerProgress");
+            }
+        };
+    </script>
+}
+
+
+<style>
+    /* Custom styles for the process timeline */
+    .process-timeline {
+        position: relative;
+        padding-left: 30px;
+    }
+
+        .process-timeline:before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 0;
+            height: 100%;
+            width: 2px;
+            background: #e9ecef;
+        }
+
+    .process-item {
+        position: relative;
+        padding-bottom: 20px;
+    }
+
+    .process-circle {
+        position: absolute;
+        left: -30px;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: #e9ecef;
+        color: #6c757d;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        z-index: 1;
+    }
+
+    .process-item.active .process-circle {
+        background: #0d6efd;
+        color: white;
+    }
+
+    .process-content {
+        padding-left: 15px;
+    }
+
+        .process-content h6 {
+            margin-bottom: 5px;
+        }
+
+        .process-content p {
+            margin-bottom: 0;
+        }
+
+    /* Custom styles for form elements */
+    .form-control:focus, .form-select:focus {
+        border-color: #86b7fe;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    }
+
+    /* Card hover effect */
+    .card {
+        transition: transform 0.3s ease;
+    }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+</style>
+

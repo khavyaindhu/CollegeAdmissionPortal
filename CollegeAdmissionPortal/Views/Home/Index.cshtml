@@ -1,0 +1,158 @@
+﻿@{
+    ViewData["Title"] = "College Admission Portal";
+}
+
+<!-- Hero Section with Gradient Background -->
+<div class="bg-gradient-primary-to-secondary py-5 text-white">
+    <div class="container my-5">
+        <div class="text-center mb-5">
+            <h1 class="display-4 fw-bold text-shadow">College Admission Portal</h1>
+            <p class="lead">Your gateway to educational excellence and opportunities</p>
+            <hr class="my-4 opacity-25 w-50 mx-auto">
+        </div>
+    </div>
+</div>
+
+<div class="container mb-5" style="margin-top: -50px;">
+    <!-- Main Card with Vibrant Border -->
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-lg border-0 rounded-4" style="background: linear-gradient(to right bottom, #ffffff, #f8f9fa);">
+                <div class="card-body p-5">
+                    <div class="text-center mb-4">
+                        <span class="badge rounded-pill px-3 py-2 bg-primary text-white fs-6 mb-3">Welcome</span>
+                        <h2 class="card-title fw-bold text-primary mb-3">Our Admission System</h2>
+                        <p class="card-text">
+                            Streamline your application process and track your admission status with our comprehensive portal.
+                        </p>
+                    </div>
+                    <div class="d-grid gap-3 d-sm-flex justify-content-sm-center mt-4">
+                        <a asp-controller="Account" asp-action="Login" class="btn btn-primary btn-lg px-4 shadow-sm">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Login
+                        </a>
+                        <a asp-controller="Account" asp-action="Register" class="btn btn-outline-primary btn-lg px-4">
+                            <i class="bi bi-person-plus me-2"></i>Register
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Colorful Card Section -->
+    <div class="row mt-5 g-4">
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-0 rounded-4 bg-gradient-blue text-white">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="rounded-circle bg-white p-2 me-3">
+                            <i class="bi bi-mortarboard-fill text-primary fs-4"></i>
+                        </div>
+                        <h3 class="card-title mb-0">Students</h3>
+                    </div>
+                    <p class="card-text">Apply for admission, check application status, and manage your student profile.</p>
+                   
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-0 rounded-4 bg-gradient-green text-white">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="rounded-circle bg-white p-2 me-3">
+                            <i class="bi bi-person-workspace text-success fs-4"></i>
+                        </div>
+                        <h3 class="card-title mb-0">Administrators</h3>
+                    </div>
+                    <p class="card-text">Manage applications, review student profiles, and update admission statuses.</p>
+                   
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-0 rounded-4 bg-gradient-purple text-white">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="rounded-circle bg-white p-2 me-3">
+                            <i class="bi bi-book-fill text-purple fs-4"></i>
+                        </div>
+                        <h3 class="card-title mb-0">Resources</h3>
+                    </div>
+                    <p class="card-text">Learn about our admission process, requirements, and important deadlines.</p>
+                   
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Announcement Section -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card border-0 bg-light rounded-4 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center">
+                        <div class="p-3 rounded-circle bg-warning me-3">
+                            <i class="bi bi-megaphone-fill text-white fs-5"></i>
+                        </div>
+                        <div>
+                            <h4 class="mb-1">Latest Announcements</h4>
+                            <p class="mb-0">Applications for Fall 2025 semester are now open! Early applicants receive priority consideration.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="text-center mt-5">
+        <p class="text-muted">
+            <small>
+                © 2025 College Admission Portal |
+                <a href="https://learn.microsoft.com/aspnet/core" target="_blank" class="text-decoration-none">
+                    Built with ASP.NET Core
+                </a>
+            </small>
+        </p>
+    </div>
+</div>
+
+<!-- CSS for Custom Gradients and Effects -->
+<style>
+    .bg-gradient-primary-to-secondary {
+        background: linear-gradient(135deg, #4e54c8, #8f94fb);
+    }
+
+    .text-shadow {
+        text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+    }
+
+    .bg-gradient-blue {
+        background: linear-gradient(45deg, #0062cc, #1e88e5);
+    }
+
+    .bg-gradient-green {
+        background: linear-gradient(45deg, #2e7d32, #43a047);
+    }
+
+    .bg-gradient-purple {
+        background: linear-gradient(45deg, #6a1b9a, #8e24aa);
+    }
+
+    .text-purple {
+        color: #8e24aa;
+    }
+
+    .rounded-4 {
+        border-radius: 0.75rem !important;
+    }
+
+    .card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1) !important;
+        }
+</style>

@@ -1,0 +1,54 @@
+﻿<div class="card border-0 shadow-sm mb-4" id="applicationProcessCard">
+    <div class="card-header bg-light py-3">
+        <h5 class="mb-0"><i class="bi bi-info-circle me-2 text-primary"></i>Application Process</h5>
+    </div>
+    <div class="card-body">
+        <div class="process-timeline" id="timeline">
+            <div class="process-item active" id="step1">
+                <div class="process-circle">1</div>
+                <div class="process-content">
+                    <h6>Submit Application</h6>
+                    <p class="small text-muted">Choose your desired course and submit your application</p>
+                </div>
+            </div>
+            <div class="process-item" id="step2">
+                <div class="process-circle">2</div>
+                <div class="process-content">
+                    <h6>Application Review</h6>
+                    <p class="small text-muted">Our admissions team will review your application</p>
+                </div>
+            </div>
+            <div class="process-item" id="step3">
+                <div class="process-circle">3</div>
+                <div class="process-content">
+                    <h6>Admission Decision</h6>
+                    <p class="small text-muted">You'll receive an admission decision notification</p>
+                </div>
+            </div>
+            <div class="process-item" id="step4">
+                <div class="process-circle">4</div>
+                <div class="process-content">
+                    <h6>Fee Payment</h6>
+                    <p class="small text-muted">If approved, complete your fee payment</p>
+                </div>
+            </div>
+            <div class="process-item" id="step5">
+                <div class="process-circle">5</div>
+                <div class="process-content">
+                    <h6>Enrollment Complete</h6>
+                    <p class="small text-muted">Your admission is confirmed</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@* 
+<script>
+    // Progress simulation after form is submitted
+    if (sessionStorage.getItem("triggerProgress") === "true") {
+        setTimeout(() => document.getElementById("step2").classList.add("active"), 1000);
+        setTimeout(() => document.getElementById("step3").classList.add("active"), 2000);
+        // setTimeout(() => document.getElementById("step4").classList.add("active"), 30000);
+        sessionStorage.removeItem("triggerProgress");
+    }
+</script> *@
